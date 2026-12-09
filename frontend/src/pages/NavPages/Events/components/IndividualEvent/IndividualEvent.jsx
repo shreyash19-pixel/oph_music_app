@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useParams, useNavigate } from "react-router-dom";
 import axiosApi from "../../../../../conf/axios";
 import { Bounce, toast, ToastContainer } from "react-toastify";
+import SEO from "../../../../../components/SEO/SEO";
 import {
   isRegistrationOpenByDateTime,
   isRegistrationNotStartedYetByDateTime,
@@ -390,6 +391,23 @@ const IndividualEvent = () => {
 
   return (
     <>
+      <SEO
+        title={
+          singleEvent?.name
+            ? `${singleEvent.name} | OPH Community Events`
+            : "Online Music Competitions for Artists | OPH Community"
+        }
+        description={
+          singleEvent?.short_desc ||
+          "Join OPH Community's online events and competitions, save on travel, and get 50% off every event as a member."
+        }
+        robots="index, follow"
+        canonical={`https://ophcommunity.com/events/${id}`}
+        ogImage={
+          singleEvent?.thumbnail_url ||
+          "https://ophcommunity.com/og/oph-community-online-music-events-50-percent-off.jpg"
+        }
+      />
       {loading && (
         <div className="text-center h-[90vh] w-full py-32">
           <div className="animate-spin rounded-full w-12 h-12 border-b-2 border-[#5DC9DE] mx-auto"></div>
