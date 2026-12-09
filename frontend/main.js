@@ -194,8 +194,8 @@ app.get('/sitemap.xml', async (req, res) => {
   return res.status(200).send(SITEMAP_COM_FALLBACK);
 });
 
-// Serve static files from dist directory
-app.use(express.static(DIST_DIR));
+// Serve static files from dist directory (disable index so GET / goes through SEO injection)
+app.use(express.static(DIST_DIR, { index: false }));
 
 // Handle all routes - inject route SEO tags and serve index.html for client-side routing
 app.get('*', (req, res) => {
@@ -227,7 +227,7 @@ app.get('*', (req, res) => {
       .join('\n  ');
 
     html = html.replace(
-      /<title>.*?<\/title>/i,
+      /<title>[\s\S]*?<\/title>/i,
       `<title>${escapeHtml(seo.title)}</title>\n  ${metaTags}`
     );
 
