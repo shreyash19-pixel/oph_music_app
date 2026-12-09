@@ -65,15 +65,18 @@ const SITEMAP_COM_FALLBACK = `<?xml version="1.0" encoding="UTF-8"?>
 </urlset>
 `;
 
+const HOME_SEO = {
+  title: 'OPH Community | Music Platform for Artists in India',
+  description:
+    'Built for artists in India. Find artists by skill, city and language, build your EPK profile and compete in online events. No commission, one-time membership.',
+  robots: 'index, follow',
+  canonical: 'https://ophcommunity.com/home',
+  ogImage: 'https://ophcommunity.com/og/oph-community-platform-overview.jpg',
+};
+
 const ROUTE_SEO = {
-  '/home': {
-    title: 'OPH Community | Music Platform for Artists in India',
-    description:
-      'Built for artists in India. Find artists by skill, city and language, build your EPK profile and compete in online events. No commission, one-time membership.',
-    robots: 'index, follow',
-    canonical: 'https://ophcommunity.com/home',
-    ogImage: 'https://ophcommunity.com/og/oph-community-platform-overview.jpg',
-  },
+  '/': HOME_SEO,
+  '/home': HOME_SEO,
   '/events/online-music-events': {
     title: 'Online Music Competitions for Artists | OPH Community',
     description:
