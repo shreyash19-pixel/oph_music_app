@@ -440,7 +440,7 @@ const AddNewSong = () => {
           />
           <button
             onClick={() => navigate("/dashboard/terms-and-conditions")}
-            className="ml-[33px] text-[20px] font-semibold text-white hover:text-primary transition-colors duration-200"
+            className="ml-[33px] text-[20px] font-semibold text-white hover:text-primary transition-colors duration-200 underline"
           >
             Agree to terms and conditions
           </button>

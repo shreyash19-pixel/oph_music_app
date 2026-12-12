@@ -485,7 +485,7 @@ hover:bg-[#5A3F85] "
               e.stopPropagation();
               navigate("/dashboard/terms-and-conditions");
             }}
-            className="ml-[33px] text-[20px] font-semibold text-white hover:text-primary transition-colors duration-200"
+            className="ml-[33px] text-[20px] font-semibold text-white hover:text-primary transition-colors duration-200 underline"
             htmlFor="terms"
           >
             I Have Read and Agree to the Terms & Conditions

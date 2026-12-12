@@ -485,7 +485,7 @@ export default function TVPublishing() {
                             checked={agreement}
                             onChange={(e) => setAgreement(e.target.checked)}
                           />
-                          <button onClick={() => navigate("/dashboard/terms-and-conditions") } className="hover:text-primary transition-colors duration-200" >I Have Read and Agree to the Terms & Conditions.</button>
+                          <button onClick={() => navigate("/dashboard/terms-and-conditions") } className="hover:text-primary transition-colors duration-200 underline" >I Have Read and Agree to the Terms & Conditions.</button>
                         </label>
                       </div>
 

@@ -35,7 +35,7 @@ const PaymentScreen = () => {
     paymentRepayAmount,
     backPath,
     returnPath,
-    heading = "One Time Membership Fee — ₹2999/- or ₹1499/-",
+    heading = "One Time Membership Fee — ",
     lyrical_services = false,
     isFixingRejected = false,
   } = location.state || {};
