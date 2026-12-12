@@ -123,7 +123,7 @@ const HeroSection = ({
 
         
         <h1 className="text-4xl sm:text-5xl font-bold">
-         <span className="text-[#5DC9DE]"> FIND THE TALENT </span> YOU NEED
+         <span className="lg:text-[#5DC9DE]"> FIND THE TALENT </span> YOU NEED
         </h1>
         <p className="text-gray-300 sm:text-base lg:text-lg">
           Browse. Discover. Start a conversation. Verified singers, rappers,

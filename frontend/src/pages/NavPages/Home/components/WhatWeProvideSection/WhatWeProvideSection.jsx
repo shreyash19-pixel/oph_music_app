@@ -35,7 +35,7 @@ const WhatWeProvide = () => {
         <div className="space-y-6 mt-8 lg:text-left text-center">
           <h2 className="text-4xl lg:text-5xl font-bold uppercase">
             A Home Built Around{" "}
-            <span className="text-[#5DC9DE]">What Artists Actually Need.</span>
+            <span className="lg:text-[#5DC9DE]">What Artists Actually Need.</span>
           </h2>
           <p className="text-gray-400">
             Every Artist’s Needs are Different. Choose the Path that fits you.

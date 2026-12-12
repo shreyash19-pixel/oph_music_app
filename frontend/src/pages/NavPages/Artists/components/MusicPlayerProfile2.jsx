@@ -359,7 +359,7 @@ const MusicPlayerProfile2 = ({
       <div className="mx-auto">
         <div className="flex flex-col">
           <h2 className="text-4xl font-bold text-left mb-2">
-            <span className="text-[#5DC9DE]">Meet the Artists </span>
+            <span className="lg:text-[#5DC9DE]">Meet the Artists </span>
             Making Their Mark
           </h2>
           <p className="text-gray-400 text-left mb-[12px]">

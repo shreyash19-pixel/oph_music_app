@@ -29,7 +29,7 @@ const MusicTasteSection = () => {
               <div className="max-w-md w-full">
                 <h2 className="text-2xl lg:text-3xl xl:text-4xl font-bold text-white mb-4 leading-tight uppercase tracking-wide">
                   YOUR MUSIC IS YOUR TASTE,
-                  <span className="text-cyan-400 block mt-1">
+                  <span className="lg:text-cyan-400 block mt-1">
                     WE ARE JUST TASTE ENHANCER
                   </span>
                 </h2>
@@ -65,7 +65,7 @@ const MusicTasteSection = () => {
             <div className="flex flex-col items-center justify-center text-center px-6 py-8">
               <h2 className="text-xl font-bold text-white mb-3 uppercase tracking-wide leading-tight">
                 YOUR MUSIC IS YOUR TASTE,
-                <span className="text-cyan-400 block mt-1">
+                <span className="lg:text-cyan-400 block mt-1">
                   WE ARE JUST TASTE ENHANCER
                 </span>
               </h2>
