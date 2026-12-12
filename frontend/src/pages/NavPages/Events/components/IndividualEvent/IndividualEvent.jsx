@@ -11,6 +11,8 @@ import {
   formatRegistrationEndDate,
 } from "../../../../../utils/date";
 
+import FilterSelect from "../../../../../components/FilterSelect/FilterSelect";
+
 // Accept either Instagram username or full profile URL (same as HeroSection RegistrationModal)
 const instagramUsernameRegex = /^[a-zA-Z0-9](?:[a-zA-Z0-9._]{0,29})$/;
 const instagramUrlRegex =
@@ -181,7 +183,17 @@ function EventRegistrationModal({
             />
           </div>
           <div className="relative w-full">
-            <select
+            <FilterSelect
+              value={formData.profession_id || ""}
+              placeholder="Select profession"
+              ariaLabel="Profession"
+              options={professions.map((profession) => ({
+                value: profession.id,
+                label: profession.name
+              }))}
+              onChange={(value) => setFormData((prev) => ({ ...prev, profession_id: professions.find((p) => p.id === value)?.name || "" }))}
+            />
+            {/* <select
               name="profession_id"
               required
               className="w-full px-3 py-2 text-sm border border-gray-600 rounded-md bg-[#2d3748] text-white appearance-none pr-8"
@@ -194,7 +206,7 @@ function EventRegistrationModal({
                   {profession.name}
                 </option>
               ))}
-            </select>
+            </select> */}
             <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
               <svg
                 className="w-4 h-4 text-gray-400"
@@ -562,7 +574,7 @@ const IndividualEvent = () => {
               )}
             </div>
           </div>
-            <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/50 to-black/95" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/50 to-black/95" />
 
           {/* Modal and Toast */}
           <ToastContainer className="z-[100000]" />

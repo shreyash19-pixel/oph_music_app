@@ -35,6 +35,7 @@ export default function TermsAndConditions() {
           a business having its registered office in Mumbai, Maharashtra, India
           (“OPH Community,” “Company,” “we,” “us,” or “our”).
         </p>
+        <br />
         <p>
           These Terms govern your access to and use of the OPH Community
           website, Artist Portal, and all related features, products, and
@@ -44,17 +45,20 @@ export default function TermsAndConditions() {
           Services, you acknowledge that you have read, understood, and agree to
           be bound by these Terms.
         </p>
+        <br />
         <p>
           Before accessing or using the Platform, please read these Terms
           carefully. They set out the terms governing your use of the Platform,
           the Services provided by OPH Community, and the respective rights,
           obligations, and responsibilities of you and OPH Community.
         </p>
+        <br />
         <p>
           The Privacy Policy explains how OPH Community collects, uses, stores,
           protects, and discloses Personal Data and other information in
           connection with your access to and use of the Platform.
         </p>
+        <br />
         <p>
           By registering, accessing, or using the Platform, you acknowledge that
           you have read, understood, and agreed to these Terms and all
@@ -62,10 +66,12 @@ export default function TermsAndConditions() {
           Refund Policy, Cancellation Policy, Disclaimer, Cookie Policy, and any
           other expressly applicable policies or guidelines.
         </p>
+        <br />
         <p>
           If you do not agree to these Terms or applicable policies, you must
           not register for, access, or use the Platform or Services.
         </p>
+        <br />
         <p className="mb-6">
           If you have any questions or concerns regarding these Terms, you may
           contact us at <span className="text-[#5DC9DE]"> connect@ophcommunity.org </span> before using the Platform.
