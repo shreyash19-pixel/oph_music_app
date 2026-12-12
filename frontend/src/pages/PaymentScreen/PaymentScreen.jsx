@@ -35,7 +35,7 @@ const PaymentScreen = () => {
     paymentRepayAmount,
     backPath,
     returnPath,
-    heading = "Release Date Blocking Fee",
+    heading = "One Time Membership Fee — ₹2999/- or ₹1499/-",
     lyrical_services = false,
     isFixingRejected = false,
   } = location.state || {};
@@ -753,9 +753,9 @@ const PaymentScreen = () => {
             alt="QR Code"
             className="w-48 h-48 drop-shadow-[0_0_15px_rgb(252 253 253 / 45%))]"
           />
-          <h2 className="text-xl text-center">
+          {/* <h2 className="text-xl text-center">
             One Time Membership Fee — ₹2999/- or ₹1499/-
-          </h2>
+          </h2> */}
           <h2 className="text-xl text-center">
             SCAN QR AND PAY WITH ANY UPI APPS
           </h2>
