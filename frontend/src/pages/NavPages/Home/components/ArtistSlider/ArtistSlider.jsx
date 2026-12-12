@@ -71,8 +71,8 @@ function ArtistSlidePhoto({ src, alt, selected }) {
 
 /** Page size for /get-top-artist (max 100 on the API). */
 const TOP_ARTIST_PAGE_SIZE = 36;
-/** Cap slides so home/artists do not download hundreds of S3 photos. */
-const DEFAULT_MAX_ARTISTS = 36;
+/** Prefetch next page when within this many slides of the loaded end. */
+const PREFETCH_THRESHOLD = 6;
 
 /** After exclude filter: KPI-scored artists first, then everyone else (stable tie-breakers). */
 function sortArtistsScoredFirst(list) {
@@ -148,15 +148,24 @@ const ArtistSlider = ({
   rows = 1,
   onListedProfileOpenChange,
   excludeOphIds = [],
-  maxArtists = DEFAULT_MAX_ARTISTS,
+  maxArtists = null,
   onDataLoaded,
 }) => {
   const sliderRef = useRef(null);
   const artistProfileRef = useRef(null);
   const [selectedArtist, setSelectedArtist] = useState(null);
   const [allArtists, setAllArtists] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const isFetchingPageRef = useRef(false);
 
   const [currArtist, setCurrentArtist] = useState(null);
+
+  const effectiveCap =
+    maxArtists != null && Number(maxArtists) > 0 ? Number(maxArtists) : null;
+  const hasMore =
+    page < totalPages && (effectiveCap == null || allArtists.length < effectiveCap);
 
   useEffect(() => {
     onListedProfileOpenChange?.(Boolean(selectedArtist));
@@ -164,11 +173,17 @@ const ArtistSlider = ({
 
   useEffect(() => {
     let cancelled = false;
+    isFetchingPageRef.current = false;
+    setPage(1);
+    setTotalPages(1);
+    setIsLoadingMore(false);
 
-    const fetchTopArtists = async () => {
+    const fetchInitialArtists = async () => {
       try {
-        const cap = Math.max(1, Number(maxArtists) || DEFAULT_MAX_ARTISTS);
-        const perPage = Math.min(TOP_ARTIST_PAGE_SIZE, cap);
+        const perPage =
+          effectiveCap != null
+            ? Math.min(TOP_ARTIST_PAGE_SIZE, effectiveCap)
+            : TOP_ARTIST_PAGE_SIZE;
         // Light list: photos + KPI only (songs load on profile click).
         const response = await axiosApi.get(
           `/get-top-artist?page=1&per_page=${perPage}&include_songs=1`,
@@ -178,20 +193,65 @@ const ArtistSlider = ({
         const list = Array.isArray(response.data?.data)
           ? response.data.data
           : [];
-        setAllArtists(list.slice(0, cap));
+        const totalPgs = Math.max(1, Number(response.data?.pagination) || 1);
+        setAllArtists(effectiveCap != null ? list.slice(0, effectiveCap) : list);
+        setPage(1);
+        setTotalPages(totalPgs);
 
-        onDataLoaded?.(response.data.data.length > 0);
+        onDataLoaded?.(list.length > 0);
       } catch (error) {
         console.error("Error fetching artists:", error);
         onDataLoaded?.(false);
       }
     };
 
-    fetchTopArtists();
+    fetchInitialArtists();
     return () => {
       cancelled = true;
     };
-  }, [maxArtists]);
+  }, [effectiveCap]);
+
+  const fetchNextPage = async () => {
+    if (isFetchingPageRef.current || !hasMore) return;
+    isFetchingPageRef.current = true;
+    setIsLoadingMore(true);
+
+    const nextPage = page + 1;
+    try {
+      const remaining =
+        effectiveCap != null ? Math.max(1, effectiveCap - allArtists.length) : TOP_ARTIST_PAGE_SIZE;
+      const perPage = Math.min(TOP_ARTIST_PAGE_SIZE, remaining);
+      const response = await axiosApi.get(
+        `/get-top-artist?page=${nextPage}&per_page=${perPage}&include_songs=1`,
+      );
+      const nextList = Array.isArray(response.data?.data)
+        ? response.data.data
+        : [];
+      const totalPgs = Math.max(1, Number(response.data?.pagination) || totalPages);
+
+      setAllArtists((prev) => {
+        const seen = new Set(
+          prev.map((a) => String(a.oph_id ?? a.OPH_ID ?? "").trim()).filter(Boolean),
+        );
+        const merged = [...prev];
+        for (const item of nextList) {
+          const oid = String(item.oph_id ?? item.OPH_ID ?? "").trim();
+          if (oid && !seen.has(oid)) {
+            seen.add(oid);
+            merged.push(item);
+          }
+        }
+        return effectiveCap != null ? merged.slice(0, effectiveCap) : merged;
+      });
+      setPage(nextPage);
+      setTotalPages(totalPgs);
+    } catch (error) {
+      console.error("Error fetching more artists:", error);
+    } finally {
+      isFetchingPageRef.current = false;
+      setIsLoadingMore(false);
+    }
+  };
 
   const excludeSet = useMemo(
     () => new Set(excludeOphIds.map((id) => String(id).trim()).filter(Boolean)),
@@ -206,12 +266,24 @@ const ArtistSlider = ({
     return sortArtistsScoredFirst(filtered);
   }, [allArtists, excludeSet]);
 
-  /** Slick infinite mode clones slides; disable when too few unique slides vs slidesToShow (~6). */
-  const useInfiniteCarousel = artists.length >= 12;
+  /** Slick infinite mode clones slides; disable while more pages remain or when too few slides. */
+  const useInfiniteCarousel = !hasMore && artists.length >= 12;
+
+  const maybePrefetchNextPage = (currentIndex) => {
+    if (!hasMore || isFetchingPageRef.current) return;
+    const slidesToShow =
+      Number(sliderRef.current?.innerSlider?.props?.slidesToShow) || 5.6;
+    if (currentIndex + Math.ceil(slidesToShow) >= artists.length - PREFETCH_THRESHOLD) {
+      fetchNextPage();
+    }
+  };
 
   const handleSliderNav = (direction) => {
     if (sliderRef.current) {
       if (direction === "next") {
+        const currentSlide =
+          Number(sliderRef.current?.innerSlider?.state?.currentSlide) || 0;
+        maybePrefetchNextPage(currentSlide + 1);
         sliderRef.current.slickNext();
       } else {
         sliderRef.current.slickPrev();
@@ -372,7 +444,6 @@ const ArtistSlider = ({
         <div className="relative">
           {artists.length > 0 && (
             <Slider
-              key={`artists-${artists.length}`}
               ref={sliderRef}
               {...{
                 dots: false,
@@ -387,6 +458,9 @@ const ArtistSlider = ({
                 rows: rows,
                 swipeToSlide: true,
                 touchThreshold: 10,
+                afterChange: (currentIndex) => {
+                  maybePrefetchNextPage(currentIndex);
+                },
                 responsive: [
                   {
                     breakpoint: 1024,
@@ -475,6 +549,13 @@ const ArtistSlider = ({
                 );
               })}
             </Slider>
+          )}
+          {isLoadingMore && (
+            <div className="mt-2 flex justify-center">
+              <span className="text-xs text-[#5DC9DE] animate-pulse">
+                Loading more artists...
+              </span>
+            </div>
           )}
         </div>
 

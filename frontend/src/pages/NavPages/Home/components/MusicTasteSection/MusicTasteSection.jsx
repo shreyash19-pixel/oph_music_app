@@ -8,9 +8,18 @@ const MusicTasteSection = () => {
       <div className="mx-auto px-[12px] lg:px-8" style={{ maxWidth: "135rem" }}>
         {/* Desktop Layout */}
         <div
-          className="hidden md:block relative overflow-hidden bg-gradient-to-r from-pink-500/20 to-blue-900/40 rounded-2xl"
+          onClick={() => navigate("/auth/signup")}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              navigate("/auth/signup");
+            }
+          }}
+          className="hidden md:block relative overflow-hidden bg-gradient-to-r from-pink-500/20 to-blue-900/40 rounded-2xl cursor-pointer"
           style={{
-            backgroundImage: "url('/assets/images/musicTasteSectionBg.png')",
+            backgroundImage: "url('/assets/images/oph-community-song-registration-offer.webp')",
             backgroundRepeat: "no-repeat",
             backgroundSize: "cover",
             backgroundPosition: "center center",
@@ -39,7 +48,10 @@ const MusicTasteSection = () => {
                   dummy text ever since the 1500s when an unknown printer took.
                 </p>
                 <button
-                  onClick={() => navigate("/auth/signup")}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate("/auth/signup");
+                  }}
                   className="bg-cyan-400 hover:bg-cyan-300 text-black font-semibold py-3 px-8 rounded-full transition-colors duration-300 w-fit whitespace-nowrap shadow-lg"
                 >
                   Bring Your Music Home
@@ -53,9 +65,20 @@ const MusicTasteSection = () => {
         <div className="block md:hidden lg:max-w-md lg:mx-auto w-full px-2">
           <div className="bg-[#0c0d27] rounded-2xl overflow-hidden shadow-xl border border-white/5 flex flex-col">
             {/* Parent Container for Sizing the Image Section */}
-            <div className="w-full h-64 overflow-hidden relative bg-black flex items-center justify-center">
+            <div
+              onClick={() => navigate("/auth/signup")}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  navigate("/auth/signup");
+                }
+              }}
+              className="w-full h-64 overflow-hidden relative bg-black flex items-center justify-center cursor-pointer"
+            >
               <img
-                src="/assets/images/musicTasteSectionBg.png"
+                src="/assets/images/oph-community-song-registration-offer.webp"
                 alt="Independent artists platform"
                 className="w-full h-full object-center"
               />
