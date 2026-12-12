@@ -113,7 +113,7 @@ const HeroSection = ({
     <div className="relative sm:min-h-[70vh] min-h-[40vh] w-full max-w-full overflow-x-hidden flex flex-col items-center justify-center text-white pt-[100px] sm:pt-[140px]">
       <div className="absolute inset-0 bg-gradient-to-r from-black/80 to-black/60 z-10" />
       <div
-        className="absolute inset-0 bg-[url('/assets/images/artists/artistHeroBg.png')] bg-cover bg-center"
+        className="absolute inset-0 bg-[url('/assets/images/discover-find-artists-by-skill-location.webp')] bg-cover bg-center"
         style={{ backgroundBlendMode: "overlay" }}
         aria-label="Artists EPK"
       />

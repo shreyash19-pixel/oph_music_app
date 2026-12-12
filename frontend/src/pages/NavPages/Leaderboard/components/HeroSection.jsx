@@ -27,7 +27,7 @@ const HeroSection = ({ handleSearch, setArtistExists, artistExists, handleFilter
     <div className="relative sm:min-h-[55vh] w-full flex flex-col items-center justify-center text-white p-8 pt-20 pb-0 md:pt-0">
       {/* Background image */}
       <div
-        className="absolute inset-0 bg-[url('/assets/images/leaderboard.png')] bg-cover bg-center"
+        className="absolute inset-0 bg-[url('/assets/images/leaderboard-independent-artists-ranking.webp')] bg-cover bg-center"
         style={{
           backgroundBlendMode: "overlay",
         }}

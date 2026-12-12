@@ -3,7 +3,49 @@ import ReelsSlider from "./components/ReelsSlider/ReelsSlider";
 import HeroSection from "./components/HeroSection/HeroSection";
 import PodcastSlider from "../Home/components/PodcastSlider/PodcastSlider";
 import SuccessSlider from "./components/SuccessStorySlider/SuccessSlider";
-import { Helmet } from "react-helmet";
+import SEO from "../../../components/SEO/SEO";
+
+const RESOURCES_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": "https://ophcommunity.com/resources/music-learning-education#webpage",
+      url: "https://ophcommunity.com/resources/music-learning-education",
+      name: "Resources for Independent Musicians in India | OPH Community",
+      description:
+        "Real artist stories, practical tutorials, behind-the-scenes moments and industry knowledge for independent music artists in India. Learn and grow.",
+      inLanguage: "en-IN",
+      isPartOf: {
+        "@id": "https://ophcommunity.com/#website",
+      },
+      publisher: {
+        "@id": "https://ophcommunity.com/#organization",
+      },
+      breadcrumb: {
+        "@id": "https://ophcommunity.com/resources/music-learning-education#breadcrumb",
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://ophcommunity.com/resources/music-learning-education#breadcrumb",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: "https://ophcommunity.com/home",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Resources",
+          item: "https://ophcommunity.com/resources/music-learning-education",
+        },
+      ],
+    },
+  ],
+};
 import ComingSoon from "../../../components/ComingSoon/ComingSoon";
 
 function Resources() {
@@ -35,13 +77,14 @@ function Resources() {
 
   return (
     <div>
-      <Helmet>
-        <title>Artist Learning Music Education Platform - OPH Community</title>
-        <meta
-          name="description"
-          content="Access free music education podcasts videos and reels in online community platform. Learn from success stories and grow with best music community in india."
-        />
-      </Helmet>
+      <SEO
+        title="Resources for Independent Musicians in India | OPH Community"
+        description="Real artist stories, practical tutorials, behind-the-scenes moments and industry knowledge for independent music artists in India. Learn and grow."
+        robots="index, follow"
+        canonical="https://ophcommunity.com/resources/music-learning-education"
+        ogImage="https://ophcommunity.com/og/resources-tutorials-artist-stories-guides.jpg"
+        jsonLd={RESOURCES_SCHEMA}
+      />
 
       {allEmpty ? (
         <div className="relative flex min-h-[100vh] items-center justify-center overflow-hidden bg-black px-5 py-16">

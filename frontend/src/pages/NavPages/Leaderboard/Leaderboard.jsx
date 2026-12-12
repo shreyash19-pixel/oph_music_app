@@ -3,7 +3,7 @@ import HeroSection from "./components/HeroSection";
 import { useNavigate } from "react-router-dom";
 import Select from "react-select";
 import axiosApi from "../../../conf/axios";
-import { Helmet } from "react-helmet";
+import SEO from "../../../components/SEO/SEO";
 import {
   navigateToArtistDetail,
   resolveLeaderboardOphId,
@@ -292,21 +292,52 @@ function Leaderboard() {
     }),
   };
 
+  const leaderboardSchema = useMemo(() => {
+    const topArtists = (leaderboardMonthEntries[0]?.artists || []).slice(0, 10);
+    return {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "@id":
+        "https://ophcommunity.com/leaderboard/top-music-networking-platform-for-creators#ranking",
+      itemListOrder: "https://schema.org/ItemListOrderDescending",
+      itemListElement: topArtists
+        .map((artist, idx) => {
+          const name = artist?.stageName || artist?.stage_name || artist?.name;
+          const ophId = resolveLeaderboardOphId(artist);
+          if (!name) return null;
+          const artistUrl = artist?.hash
+            ? `https://ophcommunity.com/collaboration-artist-detail?artist=${encodeURIComponent(artist.hash)}`
+            : ophId
+              ? `https://ophcommunity.com/collaboration-artist-detail?id=${encodeURIComponent(ophId)}`
+              : "https://ophcommunity.com/leaderboard/top-music-networking-platform-for-creators";
+          return {
+            "@type": "ListItem",
+            position: idx + 1,
+            item: {
+              "@type": "Person",
+              name,
+              url: artistUrl,
+            },
+          };
+        })
+        .filter(Boolean),
+    };
+  }, [leaderboardMonthEntries]);
+
   if (leaderboardMonthEntries.length === 0) {
     return <ComingSoon />;
   }
 
   return (
     <>
-      <Helmet>
-        <title>
-          Top Independent Artist Platform | OPH Community Leaderboard
-        </title>
-        <meta
-          name="description"
-          content="Find top-ranked independent artists epk on India’s top music networking platform for creators. Use filters by location and profession to connect and collaborate."
-        />
-      </Helmet>
+      <SEO
+        title="Indie Artists in India: Leaderboard | OPH Community"
+        description="See independent artists rising through their work over the last 3 months. Ranked on real activity, not connections. Connect with them directly."
+        robots="index, follow"
+        canonical="https://ophcommunity.com/leaderboard/top-music-networking-platform-for-creators"
+        ogImage="https://ophcommunity.com/og/leaderboard-independent-artists-ranking.jpg"
+        jsonLd={leaderboardSchema}
+      />
       {loading && (
         <div className="text-center h-[90vh] w-full py-32">
           <div className="animate-spin rounded-full w-12 h-12 border-b-2 border-[#5DC9DE] mx-auto"></div>

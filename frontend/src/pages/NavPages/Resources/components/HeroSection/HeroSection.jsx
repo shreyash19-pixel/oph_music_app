@@ -108,7 +108,7 @@ const HeroSection = ({ onSearch }) => {
 
       {/* Background image */}
       <div
-        className="absolute inset-0 bg-[url('/assets/images/resources/resourcesHeroBg.png')] bg-cover bg-center"
+        className="absolute inset-0 bg-[url('/assets/images/resources-tutorials-artist-stories-guides.webp')] bg-cover bg-center"
         style={{
           backgroundBlendMode: "overlay",
         }}

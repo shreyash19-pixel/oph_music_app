@@ -4,7 +4,49 @@ import MusicPlayerProfile2 from "./components/MusicPlayerProfile2";
 import ArtistSlider from "../Home/components/ArtistSlider/ArtistSlider";
 import axiosApi from "../../../conf/axios";
 import ArtistRankingTable from "./components/ArtistSeacch";
-import { Helmet } from "react-helmet";
+import SEO from "../../../components/SEO/SEO";
+
+const DISCOVER_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": "https://ophcommunity.com/find-your-collaborator#webpage",
+      url: "https://ophcommunity.com/find-your-collaborator",
+      name: "Find Musicians in India: Singers, Rappers | OPH Community",
+      description:
+        "Search verified music artists by skill, city and language. View their work and EPK, then contact them directly. No agents, no commission.",
+      inLanguage: "en-IN",
+      isPartOf: {
+        "@id": "https://ophcommunity.com/#website",
+      },
+      publisher: {
+        "@id": "https://ophcommunity.com/#organization",
+      },
+      breadcrumb: {
+        "@id": "https://ophcommunity.com/find-your-collaborator#breadcrumb",
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://ophcommunity.com/find-your-collaborator#breadcrumb",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: "https://ophcommunity.com/home",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Discover",
+          item: "https://ophcommunity.com/find-your-collaborator",
+        },
+      ],
+    },
+  ],
+};
 
 const SEARCH_PER_PAGE = 10;
 
@@ -176,15 +218,18 @@ function Artists() {
 
   return (
     <>
-      <Helmet>
-        <title>
-          Music Collaboration Network Free Platform - Connect Best Artists
-        </title>
-        <meta
-          name="description"
-          content="Explore top listeners, music artists epk, and collaborate with independent musicians. OPH Community—a music networking platform makes it simple and direct."
-        />
-      </Helmet>
+      <SEO
+        title="Find Musicians in India: Singers, Rappers | OPH Community"
+        description="Search verified music artists by skill, city and language. View their work and EPK, then contact them directly. No agents, no commission."
+        robots={
+          searchQuery || filterProfession || filterLocation
+            ? "noindex, follow"
+            : "index, follow"
+        }
+        canonical="https://ophcommunity.com/find-your-collaborator"
+        ogImage="https://ophcommunity.com/og/discover-find-artists-by-skill-location.jpg"
+        jsonLd={DISCOVER_SCHEMA}
+      />
 
       {isLoading && (
         <div className="text-center h-[90vh] w-full py-32">
