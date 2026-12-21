@@ -6,7 +6,46 @@
 const formatPaymentAmount = (amount) =>
   amount == null || amount === "" ? "N/A" : `₹${amount}`;
 
+const getWhatsAppQuery = (recipientName) => {
+  const message = [
+    `*Hey ${recipientName || "there"}! \u{1F3B6} Welcome to OPH Community!* \u{1F499}`,
+    "",
+    "We\u2019re so happy you\u2019re here. No formalities, no scripts. Just say hi, and we\u2019ll take it from there. \u{1F60A}",
+    "",
+    "Not sure what to write? Just reply with the number or copy the line that fits you best \u{1F447}",
+    "",
+    "I\u2019m looking for / I want to know more about...",
+    "",
+    "1\uFE0F\u20E3 Events Participation",
+    "",
+    "2\uFE0F\u20E3 Independent Artist Membership",
+    "",
+    "3\uFE0F\u20E3 Specialist Artist Membership",
+    "",
+    "4\uFE0F\u20E3 Single Services",
+    "",
+    "5\uFE0F\u20E3 Event Partnership",
+    "",
+    "6\uFE0F\u20E3 Educator",
+    "",
+    "7\uFE0F\u20E3 Business Purpose",
+    "",
+    "\u{1F4AC} You can type in English, Hinglish, or Hindi, whatever feels natural. We\u2019re family, not a helpdesk!",
+    "",
+    "\u{1F914} Still confused? No worries at all!",
+    "",
+    "Just tell us \u201CGuide Me\u201D and a team member from OPH Community will connect with you shortly. Until then, take a look around our Events and meet our Artists. Someone there might be your next collaborator! \u{1F3A4}",
+    "",
+    "https://ophcommunity.com/",
+    "",
+    "Thank you for messaging us! \u{1F64F}",
+  ].join("\n");
+
+  return `phone=918433792947&amp;text=${encodeURIComponent(message)}`;
+};
+
 const getEmailTemplate = (headerTitle, headerEmoji, content, recipientName) => {
+  const whatsappQuery = getWhatsAppQuery(recipientName);
   console.log("📧 EMAIL TEMPLATE GENERATION");
   console.log("Header Title:", headerTitle);
   console.log("Header Emoji:", headerEmoji);
@@ -50,9 +89,7 @@ const getEmailTemplate = (headerTitle, headerEmoji, content, recipientName) => {
             padding: 8px 0 !important;
           }
           .details-table tr {
-            border-bottom: 1px solid #e9ecef !important;
             display: block !important;
-            padding: 8px 0 !important;
           }
           .footer-links {
             font-size: 12px !important;
@@ -62,14 +99,17 @@ const getEmailTemplate = (headerTitle, headerEmoji, content, recipientName) => {
       </style>
     </head>
     <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f5f5f5;">
-      <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f5f5f5; padding: 20px 0;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f5f5" style="width: 100%; background-color: #f5f5f5;">
         <tr>
-          <td align="center">
-            <table class="email-container" width="600" cellpadding="0" cellspacing="0" style="background-color: #ffffff; max-width: 600px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+          <td align="center" style="padding: 20px 10px;">
+            <!--[if mso]>
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td>
+            <![endif]-->
+            <table role="presentation" class="email-container" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width: 100%; max-width: 600px; background-color: #ffffff; border-radius: 8px;">
               
               <!-- Header -->
               <tr>
-                <td class="header-padding" style="background: linear-gradient(135deg, #684C9C 0%, #8B6BB8 100%); padding: 30px 40px;">
+                <td class="header-padding" bgcolor="#684C9C" style="background-color: #684C9C; background-image: linear-gradient(135deg, #684C9C 0%, #8B6BB8 100%); padding: 30px 24px;">
                   <table width="100%" cellpadding="0" cellspacing="0">
                     <tr>
                       <td>
@@ -83,14 +123,14 @@ const getEmailTemplate = (headerTitle, headerEmoji, content, recipientName) => {
               
               <!-- Content -->
               <tr>
-                <td class="content-padding" style="padding: 40px;">
+                <td class="content-padding" style="padding: 32px 24px; overflow-wrap: anywhere; word-wrap: break-word;">
                   ${content}
                 </td>
               </tr>
               
               <!-- Footer -->
               <tr>
-                <td class="footer-padding" style="background-color: #f8f9fa; padding: 30px 40px; border-top: 1px solid #e9ecef;">
+                <td class="footer-padding" style="background-color: #f8f9fa; padding: 24px; border-top: 1px solid #e9ecef;">
                   <p style="margin: 0 0 10px 0; font-size: 14px; color: #333333;">
                     <strong style="color: #684C9C;">Regards,</strong><br/>
                     OPH Community<br/>
@@ -100,25 +140,19 @@ const getEmailTemplate = (headerTitle, headerEmoji, content, recipientName) => {
                     <a href="mailto:connect@ophcommunity.org" style="color: #5DC9DE; text-decoration: none;">📧 connect@ophcommunity.org</a> | 
                     <a href="https://ophcommunity.org/contact" style="color: #5DC9DE; text-decoration: none;">🌐 Contact Us</a>
                   </p>
-                  <table cellpadding="0" cellspacing="0" border="0" style="margin: 20px 0 0 0;">
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                     <tr>
-                      <td style="background-color: #25D366; border-radius: 8px; text-align: center;">
-                        <a href="https://wa.me/918433792947?text=${encodeURIComponent(`Hey ${recipientName || "there"}! 🎶 Welcome to OPH Community! 💙
-We're so happy you're here. No formalities, no scripts. Just say hi, and we'll take it from there. 😊
-Not sure what to write? Just reply with the number or copy the line that fits you best 👇
-I'm looking for / I want to know more about...
-1️⃣ Events Participation
-2️⃣ Independent Artist Membership
-3️⃣ Specialist Artist Membership
-4️⃣ Single Services
-5️⃣ Event Partnership
-6️⃣ Educator
-7️⃣ Business Purpose
-💬 You can type in English, Hinglish, or Hindi, whatever feels natural. We're family, not a helpdesk!
-🤔 Still confused? No worries at all!
-Just tell us "Guide Me" and a team member from OPH Community will connect with you shortly. Until then, take a look around our Events and meet our Artists. Someone there might be your next collaborator! 🎤
-https://ophcommunity.com/
-Thank you for messaging us! 🙏`)}" style="display: inline-block; padding: 12px 24px; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600;">💬 Chat with us on WhatsApp</a>
+                      <td align="left" style="padding-top: 16px;">
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                          <tr>
+                            <td align="center" bgcolor="#146B45" style="background-color: #146B45; border-radius: 6px; mso-padding-alt: 12px 18px;">
+                              <a href="https://api.whatsapp.com/send/?${whatsappQuery}" style="display: inline-block; padding: 12px 18px; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600; line-height: 20px;">Chat with us on WhatsApp</a>
+                            </td>
+                          </tr>
+                        </table>
+                        <p style="margin: 8px 0 0; font-size: 13px; line-height: 20px;">
+                          <a href="https://web.whatsapp.com/send?${whatsappQuery}" style="color: #146B45; text-decoration: underline;">Open in WhatsApp Web</a>
+                        </p>
                       </td>
                     </tr>
                   </table>
@@ -126,12 +160,15 @@ Thank you for messaging us! 🙏`)}" style="display: inline-block; padding: 12px
               </tr>
               
             </table>
+            <!--[if mso]>
+            </td></tr></table>
+            <![endif]-->
           </td>
         </tr>
       </table>
     </body>
     </html>
-  `;
+  `.replace(/[^\x00-\x7F]/gu, (character) => `&#${character.codePointAt(0)};`);
 };
 
 // Contact Form Confirmation Email
@@ -162,10 +199,10 @@ const contactFormConfirmationEmail = (
     <!-- Details Box -->
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">Your Submission Details:</p>
           
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Name:</td>
               <td style="color: #555555; font-size: 14px;">${name}</td>
@@ -268,10 +305,10 @@ const eventBookingApprovedEmail = (userName, transactionId, eventName) => {
     
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">Your Event Details</p>
           
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             ${eventName ? `<tr style="border-bottom: 1px solid #e9ecef;"><td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Event:</td><td style="color: #555555; font-size: 14px;">${eventName}</td></tr>` : ""}
             <tr style="border-bottom: 1px solid #e9ecef;"><td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Transaction ID:</td><td style="color: #555555; font-size: 14px;">${transactionId}</td></tr>
             <tr><td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Status:</td><td style="color: #2DDA89; font-size: 14px; font-weight: 600;">Approved ✅</td></tr>
@@ -306,9 +343,9 @@ const dateBookingApprovedEmail = (userName, transactionId, releaseDate) => {
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">YOUR BOOKING DETAILS:</p>
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Released Date:</td>
               <td style="color: #555555; font-size: 14px;">${releaseDate}</td>
@@ -361,9 +398,9 @@ const songRegistrationRejectedEmail = (
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">YOUR PAYMENT DETAILS:</p>
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Transaction Id:</td>
               <td style="color: #555555; font-size: 14px;">${transactionId || "N/A"}</td>
@@ -422,9 +459,9 @@ const specialArtistSongRejectedEmail = (
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">YOUR PAYMENT DETAILS:</p>
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Transaction Id:</td>
               <td style="color: #555555; font-size: 14px;">${transactionId || "N/A"}</td>
@@ -479,12 +516,12 @@ const dateBookingRejectedEmail = (
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">YOUR PAYMENT DETAILS:</p>
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Transaction Id:</td>
-              <td style="color: #555555; font-size: 14px;">${transactionId}</td>
+              <td style="color: #555555; font-size: 14px;">${transactionId || "N/A"}</td>
             </tr>
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Release Date:</td>
@@ -534,9 +571,9 @@ const songRegistrationApprovedEmail = (userName, transactionId) => {
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">YOUR SONG STATUS:</p>
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 160px;">Transaction Id:</td>
               <td style="color: #555555; font-size: 14px;">${transactionId || "N/A"}</td>
@@ -581,9 +618,9 @@ const specialArtistSongApprovedEmail = (userName, transactionId, songName) => {
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">YOUR SONG STATUS:</p>
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             ${songName ? `<tr style="border-bottom: 1px solid #e9ecef;"><td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Song:</td><td style="color: #555555; font-size: 14px;">${songName}</td></tr>` : ""}
             <tr style="border-bottom: 1px solid #e9ecef;"><td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Transaction Id:</td><td style="color: #555555; font-size: 14px;">${transactionId || "N/A"}</td></tr>
             <tr><td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Status:</td><td style="color: #2DDA89; font-size: 14px; font-weight: 600;">Approved ✅</td></tr>
@@ -618,9 +655,9 @@ const specialArtistSongPaymentApprovedEmail = (
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">YOUR PAYMENT DETAILS:</p>
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Transaction ID:</td>
               <td style="color: #555555; font-size: 14px;">${transactionId || "N/A"}</td>
@@ -672,9 +709,9 @@ const paymentApprovedEmail = (userName, transactionId, amount) => {
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">YOUR INCOME REQUEST</p>
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 160px;">Withdrawal ID:</td>
               <td style="color: #555555; font-size: 14px;">${transactionId}</td>
@@ -733,9 +770,9 @@ const paymentRejectedEmail = (
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">YOUR INCOME REQUEST</p>
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 160px;">Withdrawal ID:</td>
               <td style="color: #555555; font-size: 14px;">${transactionId}</td>
@@ -750,7 +787,7 @@ const paymentRejectedEmail = (
             </tr>
             <tr>
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 160px;">Requested Amount:</td>
-              <td style="color: #555555; font-size: 14px;">₹${amount}</td>
+              <td style="color: #555555; font-size: 14px;">${formatPaymentAmount(amount)}</td>
             </tr>
           </table>
         </td>
@@ -794,9 +831,9 @@ const personalDetailsApprovedEmail = (userName) => {
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">Your Verification Status</p>
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Step:</td>
               <td style="color: #555555; font-size: 14px;">Personal Details</td>
@@ -844,9 +881,9 @@ const personalDetailsRejectedEmail = (userName, rejectReason) => {
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">Your Verification Status</p>
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Step:</td>
               <td style="color: #555555; font-size: 14px;">Personal Details</td>
@@ -895,9 +932,9 @@ const professionalDetailsApprovedEmail = (userName) => {
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">Your Verification Status</p>
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Step:</td>
               <td style="color: #555555; font-size: 14px;">Professional Details</td>
@@ -946,9 +983,9 @@ const professionalDetailsRejectedEmail = (userName, rejectReason) => {
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">Your Verification Status</p>
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Step:</td>
               <td style="color: #555555; font-size: 14px;">Professional Details</td>
@@ -1000,9 +1037,9 @@ const documentationDetailsApprovedEmail = (userName) => {
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">Your Verification Status</p>
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Step:</td>
               <td style="color: #555555; font-size: 14px;">Documentation Details</td>
@@ -1051,9 +1088,9 @@ const documentationDetailsRejectedEmail = (userName, rejectReason) => {
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">Your Verification Status</p>
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Step:</td>
               <td style="color: #555555; font-size: 14px;">Documentation Details</td>
@@ -1106,10 +1143,10 @@ const allDocumentsVerifiedEmail = (userName) => {
     
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">Verification Status</p>
           
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 180px;">👤 Personal Details</td>
               <td style="color: #2DDA89; font-size: 14px; font-weight: 600;">— Approved ✅</td>
@@ -1235,8 +1272,8 @@ function passwordResetSuccessEmail(userName) {
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
-          <table width="100%" cellpadding="8" cellspacing="0">
+        <td class="details-box-padding" style="padding: 20px;">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px; vertical-align: top;">Status:</td>
               <td style="color: #2DDA89; font-size: 14px; font-weight: 600;">Password Reset Successful ✅</td>
@@ -1286,9 +1323,9 @@ const eventBookingRejectedEmail = (
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">YOUR PAYMENT DETAILS:</p>
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Transaction Id:</td>
               <td style="color: #555555; font-size: 14px;">${transactionId}</td>
@@ -1344,9 +1381,9 @@ const signupPaymentApprovedEmail = (userName, transactionId, amount) => {
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">YOUR PAYMENT DETAILS:</p>
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Transaction ID:</td>
               <td style="color: #555555; font-size: 14px;">${transactionId}</td>
@@ -1409,9 +1446,9 @@ const signupPaymentRejectedEmail = (
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border-radius: 8px; margin: 25px 0;">
       <tr>
-        <td style="padding: 25px;">
+        <td class="details-box-padding" style="padding: 20px;">
           <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #684C9C;">YOUR PAYMENT DETAILS:</p>
-          <table width="100%" cellpadding="8" cellspacing="0">
+          <table class="details-table" width="100%" cellpadding="8" cellspacing="0" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; word-wrap: break-word;">
             <tr style="border-bottom: 1px solid #e9ecef;">
               <td style="font-weight: 600; color: #333333; font-size: 14px; width: 140px;">Transaction ID:</td>
               <td style="color: #555555; font-size: 14px;">${transactionId}</td>

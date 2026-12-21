@@ -611,19 +611,21 @@ const setPaymentVerification = async (decision, reason, release_date, from, song
     let isReasonEmpty =
       reason === "null" || reason === null || reason === "" ? null : reason;
     let affectedRows = 0;
+    const rejectedDatePayments = [];
     const statusUpdatesToRun = []; // { songId, ophId, reason, decision } - run AFTER commit with fresh connections
 
-    if (from === "Date booking" || from === "Date Booking") {
-      if (decision === "rejected") {
+    if (fromNorm === "Date booking" || fromNorm === "Date Booking") {
+      if (decision === "rejected" || decision === "Rejected") {
         // Build query with optional oph_id filter (narrow to specific artist when provided)
         const payWhereOphParams = oph_id ? [oph_id, release_date, release_date] : [release_date, release_date];
 
         const [paymentsToUpdate] = await connection.execute(
-          `SELECT id, oph_id, release_date, from_source, status, song_id FROM payments 
+          `SELECT id, oph_id, release_date, from_source, status, song_id, transaction_id, amount FROM payments
            WHERE (LOWER(TRIM(from_source)) = 'date booking' OR from_source = 'Date Booking')
            AND status != 'rejected'
            ${oph_id ? "AND oph_id = ?" : ""}
-           AND (release_date = ? OR DATE(release_date) = ?)`,
+           AND (release_date = ? OR DATE(release_date) = ?)
+           ORDER BY created_at DESC, id DESC`,
           payWhereOphParams,
         );
 
@@ -677,13 +679,15 @@ const setPaymentVerification = async (decision, reason, release_date, from, song
                    song_id = NULL,
                    updated_at = NOW()
                WHERE id = ?`,
-              [decision, isReasonEmpty, p.song_id ?? null, p.id],
+              ["rejected", isReasonEmpty, p.song_id ?? null, p.id],
             );
             console.log(
               `[setPaymentVerification] Updated ${updateResult.affectedRows} payment record(s) for id=${p.id}`,
             );
             affectedRows += updateResult.affectedRows;
-            if (updateResult.affectedRows === 0) {
+            if (updateResult.affectedRows > 0) {
+              rejectedDatePayments.push(p);
+            } else {
               console.log(
                 `[setPaymentVerification] WARNING: Update for payment id=${p.id} affected no rows`,
               );
@@ -725,7 +729,7 @@ const setPaymentVerification = async (decision, reason, release_date, from, song
             ophIdResolved = srRow?.[0]?.oph_id;
           }
           if (ophIdResolved) {
-            statusUpdatesToRun.push({ songId: songIdToUpdate, ophId: ophIdResolved, reason: isReasonEmpty, decision });
+            statusUpdatesToRun.push({ songId: songIdToUpdate, ophId: ophIdResolved, reason: isReasonEmpty, decision: "rejected" });
           }
         }
       } else if (decision === "approved") {
@@ -983,7 +987,7 @@ const setPaymentVerification = async (decision, reason, release_date, from, song
       }
     }
 
-    return { success: true, affectedRows };
+    return { success: true, affectedRows, rejectedDatePayments };
   } catch (error) {
     await connection.rollback();
     console.error("Error in setPaymentVerification:", error);
@@ -991,6 +995,23 @@ const setPaymentVerification = async (decision, reason, release_date, from, song
   } finally {
     connection.release();
   }
+};
+
+const getRejectedDateBookingPayment = async (ophId, releaseDate, songId) => {
+  const [payments] = await db.execute(
+    `SELECT transaction_id, amount
+     FROM payments
+     WHERE oph_id = ?
+       AND (release_date = ? OR DATE(release_date) = DATE(?))
+       AND LOWER(TRIM(from_source)) = 'date booking'
+       AND status = 'rejected'
+       AND (? IS NULL OR COALESCE(song_id, reject_for) = ?
+            OR COALESCE(song_id, reject_for) IS NULL)
+     ORDER BY (COALESCE(song_id, reject_for) = ?) DESC, created_at DESC, id DESC
+     LIMIT 1`,
+    [ophId, releaseDate, releaseDate, songId, songId, songId],
+  );
+  return payments[0];
 };
 
 module.exports = {
@@ -1007,4 +1028,5 @@ module.exports = {
   getTransactionDetails,
   getPendingRdcApprovalDateForSlot,
   setPaymentVerification,
+  getRejectedDateBookingPayment,
 };

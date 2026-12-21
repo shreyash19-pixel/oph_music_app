@@ -24,9 +24,9 @@ const updateWithdrawStatus = async (req, res) => {
       amount
     );
 
-    // Fetch ophID from the withdraw record
+    // Fetch the recipient and requested amount from the withdrawal record.
     const [withdrawRows] = await db.execute(
-      "SELECT OPH_ID FROM withdraw WHERE withdrawal_id = ?",
+      "SELECT OPH_ID, withdraw_amount FROM withdraw WHERE withdrawal_id = ?",
       [withdrawal_id]
     );
     const ophID = withdrawRows[0]?.OPH_ID;
@@ -57,7 +57,12 @@ const updateWithdrawStatus = async (req, res) => {
             from: "OPH Community <creators@ophcommunity.org>",
             to: userEmail,
             subject: "💙 Update on Your Income Withdrawal Request",
-            html: paymentRejectedEmail(userName, withdrawal_id, reason, amount),
+            html: paymentRejectedEmail(
+              userName,
+              withdrawal_id,
+              reason,
+              withdrawRows[0].withdraw_amount,
+            ),
           });
           console.log("Withdrawal rejection email sent to:", userEmail);
         }
