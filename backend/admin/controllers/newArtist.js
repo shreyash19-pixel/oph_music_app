@@ -1,7 +1,7 @@
 const userDetailsModel = require("../model/newArtist");
 const AdminApplicationStatusService = require("../services/AdminApplicationStatusService");
 const { Resend } = require("resend");
-const { 
+const {
   allDocumentsVerifiedEmail,
   personalDetailsApprovedEmail,
   personalDetailsRejectedEmail,
@@ -137,6 +137,32 @@ const updateStatus = async (req, res) => {
     // Use AdminApplicationStatusService to handle all application logic
     // This updates both step tables (user_details, professional_details, documentation_details)
     // and the application_status table in a transaction
+
+      const db = require("../../DB/connect");
+
+    const [
+      [previousPersonalRows],
+      [previousProfessionalRows],
+      [previousDocumentationRows],
+    ] = await Promise.all([
+      db.execute(
+        "SELECT step_status FROM user_details WHERE oph_id = ?",
+        [ophid]
+      ),
+      db.execute(
+        "SELECT step_status FROM professional_details WHERE oph_id = ?",
+        [ophid]
+      ),
+      db.execute(
+        "SELECT step_status FROM documentation_details WHERE oph_id = ?",
+        [ophid]
+      ),
+    ]);
+
+    const previousPersonalStatus = previousPersonalRows[0]?.step_status;
+    const previousProfessionalStatus = previousProfessionalRows[0]?.step_status;
+    const previousDocumentationStatus = previousDocumentationRows[0]?.step_status;
+
     const result =
       await AdminApplicationStatusService.updateMultipleStepStatuses(ophid, {
         Personal,
@@ -147,7 +173,7 @@ const updateStatus = async (req, res) => {
     console.log("Update Status Result:", JSON.stringify(result, null, 2));
 
     // Check application_status table for overall_status
-    const db = require("../../DB/connect");
+  
     const [appStatus] = await db.execute(
       "SELECT overall_status FROM application_status WHERE oph_id = ?",
       [ophid],
@@ -173,8 +199,7 @@ const updateStatus = async (req, res) => {
         console.log("Congratulations email sent successfully:", emailResult);
       }
 
-      if(ophid.includes("SA"))
-      {
+      if (ophid.includes("SA")) {
         await userDetailsModel.checkIncomeOfSpecialArtistMod(ophid);
       }
 
@@ -187,7 +212,7 @@ const updateStatus = async (req, res) => {
     const userName = userDetails[0]?.full_name;
 
     // Check personal details
-    if (userDetails[0]?.step_status === "rejected" && userEmail) {
+    if (userDetails[0]?.step_status === "rejected" && previousPersonalStatus !== "rejected" && userEmail) {
       console.log("Personal details rejected, sending email...");
       const emailResult = await resend.emails.send({
         from: "OPH Community <creators@ophcommunity.org>",
@@ -196,7 +221,7 @@ const updateStatus = async (req, res) => {
         html: personalDetailsRejectedEmail(userName, userDetails[0]?.reject_reason)
       });
       console.log("Personal rejection email sent:", emailResult);
-    } else if (userDetails[0]?.step_status === "approved" && userEmail && !isFullyApproved) {
+    } else if (userDetails[0]?.step_status === "approved" && previousPersonalStatus !== "approved" && userEmail && !isFullyApproved) {
       console.log("Personal details approved, sending email...");
       const emailResult = await resend.emails.send({
         from: "OPH Community <creators@ophcommunity.org>",
@@ -212,7 +237,7 @@ const updateStatus = async (req, res) => {
       "SELECT step_status, reject_reason FROM professional_details WHERE oph_id = ?",
       [ophid],
     );
-    if (professionalDetails[0]?.step_status === "rejected" && userEmail) {
+    if (professionalDetails[0]?.step_status === "rejected" && previousProfessionalStatus !== "rejected" && userEmail) {
       console.log("Professional details rejected, sending email...");
       const emailResult = await resend.emails.send({
         from: "OPH Community <creators@ophcommunity.org>",
@@ -221,7 +246,7 @@ const updateStatus = async (req, res) => {
         html: professionalDetailsRejectedEmail(userName, professionalDetails[0]?.reject_reason)
       });
       console.log("Professional rejection email sent:", emailResult);
-    } else if (professionalDetails[0]?.step_status === "approved" && userEmail && !isFullyApproved) {
+    } else if (professionalDetails[0]?.step_status === "approved" && previousProfessionalStatus !== "approved" && userEmail && !isFullyApproved) {
       console.log("Professional details approved, sending email...");
       const emailResult = await resend.emails.send({
         from: "OPH Community <creators@ophcommunity.org>",
@@ -237,7 +262,7 @@ const updateStatus = async (req, res) => {
       "SELECT step_status, reject_reason FROM documentation_details WHERE oph_id = ?",
       [ophid],
     );
-    if (documentationDetails[0]?.step_status === "rejected" && userEmail) {
+    if (documentationDetails[0]?.step_status === "rejected" && previousDocumentationStatus !== "rejected" && userEmail) {
       console.log("Documentation details rejected, sending email...");
       const emailResult = await resend.emails.send({
         from: "OPH Community <creators@ophcommunity.org>",
@@ -246,12 +271,12 @@ const updateStatus = async (req, res) => {
         html: documentationDetailsRejectedEmail(userName, documentationDetails[0]?.reject_reason)
       });
       console.log("Documentation rejection email sent:", emailResult);
-    } else if (documentationDetails[0]?.step_status === "approved" && userEmail && !isFullyApproved) {
+    } else if (documentationDetails[0]?.step_status === "approved" && previousDocumentationStatus !== "approved" && userEmail && !isFullyApproved) {
       console.log("Documentation details approved, sending email...");
       const emailResult = await resend.emails.send({
         from: "OPH Community <creators@ophcommunity.org>",
         to: userEmail,
-        subject: "Your Documentation Details Have Been Approved!",
+        subject: "🪪 Your Documentation Details Have Been Approved!",
         html: documentationDetailsApprovedEmail(userName)
       });
       console.log("Documentation approval email sent:", emailResult);

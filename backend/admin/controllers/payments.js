@@ -151,6 +151,8 @@ const updateStatus = async (req, res) => {
       const userEmail = userDetails[0]?.email;
       const userName = userDetails[0]?.full_name;
 
+      console.log(paymentDetails[0]?.amount ? `Payment amount: ${paymentDetails[0].amount}` : "Payment amount not found");
+
       if (userEmail) {
         let emailSubject = "Payment Approved!";
         let emailBody = "";
@@ -171,7 +173,7 @@ const updateStatus = async (req, res) => {
             transactionId,
             releaseDate,
           );
-        } else if (place === "Special artist song registration") {
+        } else if (place === "Special Artist Song Registration") {
           emailSubject = "🎶 Your Song Is Officially Registered with OPH Community!";
           emailBody = specialArtistSongPaymentApprovedEmail(userName, transactionId, paymentDetails[0]?.amount || null);
         } else if (place === "Registration") {
@@ -216,7 +218,7 @@ const updateStatus = async (req, res) => {
             reject_reason,
             paymentAmount,
           );
-        } else if (place === "Special artist song registration") {
+        } else if (place === "Special Artist Song Registration") {
           rejectionSubject = "Update on Your Special Artist Song — Payment ⚠️";
           rejectionBody = specialArtistSongRejectedEmail(
             userName,

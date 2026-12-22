@@ -114,7 +114,7 @@ const getEmailTemplate = (headerTitle, headerEmoji, content, recipientName) => {
                     <tr>
                       <td>
                         <span class="header-emoji" style="font-size: 32px;">${headerEmoji}</span>
-                        <span class="header-title" style="font-size: 22px; font-weight: 600; color: #ffffff; margin-left: 10px;">${headerTitle}</span>
+                        <span class="header-title" style="font-size: 22px; font-weight: 600; color: #ffffff;">${headerTitle}</span>
                       </td>
                     </tr>
                   </table>
@@ -483,7 +483,7 @@ const specialArtistSongRejectedEmail = (
       </tr>
     </table>
     <p style="margin: 0 0 20px 0; font-size: 15px; color: #555555; line-height: 1.6;">
-      Review the reason above, correct the payment details, and resubmit them for review if needed.
+      Go through the feedback below, make the required changes, and resubmit for another review if needed.
     </p>
     <p style="margin: 0 0 20px 0; font-size: 15px; color: #555555; line-height: 1.6;">
       A rejection is not the end of your journey. Take the feedback, keep improving, and come back stronger.
@@ -1123,7 +1123,7 @@ const documentationDetailsRejectedEmail = (userName, rejectReason) => {
   `;
 
   return getEmailTemplate(
-    "Documentation Details Required",
+    "🪪 Documentation Details Required",
     "",
     content,
     userName,
