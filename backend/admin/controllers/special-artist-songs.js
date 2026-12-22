@@ -138,11 +138,30 @@ const setSongStatusController = async (req, res) => {
               console.log("Sending song rejection email to:", userEmail);
               console.log("Rejection reason:", reason);
 
+              let payment;
+              if (songType === "paid") {
+                const [payments] = await db.execute(
+                  `SELECT transaction_id, amount FROM payments
+                   WHERE oph_id = ?
+                     AND from_source = 'Special Artist Song Registration'
+                     AND COALESCE(song_id, reject_for) = ?
+                   ORDER BY updated_at DESC, id DESC
+                   LIMIT 1`,
+                  [ophid, songId],
+                );
+                payment = payments[0];
+              }
+
               const emailResult = await resend.emails.send({
                 from: "OPH Community <creators@ophcommunity.org>",
                 to: userEmail,
                 subject: "Special Artist Song Rejected",
-                html: paymentRejectedEmail(userName, null, reason),
+                html: paymentRejectedEmail(
+                  userName,
+                  payment?.transaction_id ?? null,
+                  reason,
+                  payment?.amount,
+                ),
               });
               console.log("✓✓✓ Song rejection email sent successfully!");
               console.log(
