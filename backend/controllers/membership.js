@@ -8,8 +8,7 @@ const {
   getS3ObjectBuffer,
   s3ObjectExists,
 } = require("../utils");
-const { PDFDocument } = require("pdf-lib");
-const { launchChromiumBrowser } = require("../utils/puppeteerLaunch");
+const { PDFDocument, StandardFonts, rgb } = require("pdf-lib");
 
 const PAGE_WIDTH = 595.5;
 const PAGE_HEIGHT = 842.25;
@@ -71,9 +70,16 @@ function membershipFields(
   date,
   experience,
 ) {
+  const planningType = String(
+    professional.SongsPlanningType ?? professional.songs_planning_type ?? "",
+  )
+    .trim()
+    .toLowerCase();
+  const planningCount =
+    professional.SongsPlanningCount ?? professional.songs_planning_count;
   const plans = ["monthly", "quarterly", "yearly"].map((period) =>
-    professional.SongsPlanningType === period
-      ? (professional.SongsPlanningCount ?? "N/A")
+    planningType === period && planningCount != null && planningCount !== ""
+      ? planningCount
       : "N/A",
   );
   const photoFiles = photoNames(professional.PhotoURLs);
@@ -280,6 +286,60 @@ function renderHtml(data, overlayOnly = false) {
 </html>`;
 }
 
+async function loadSignatureImage(pdf, signatureSrc) {
+  if (!signatureSrc) return null;
+  let bytes;
+  let mime = "";
+
+  const dataUriMatch = String(signatureSrc).match(
+    /^data:(image\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/i,
+  );
+  if (dataUriMatch) {
+    mime = dataUriMatch[1].toLowerCase();
+    bytes = Buffer.from(dataUriMatch[2], "base64");
+  } else {
+    const resp = await fetch(signatureSrc, {
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!resp.ok) {
+      throw new Error(`Signature fetch failed with HTTP ${resp.status}`);
+    }
+    mime = (resp.headers.get("content-type") || "").toLowerCase();
+    bytes = Buffer.from(await resp.arrayBuffer());
+  }
+
+  if (mime.includes("png")) {
+    return pdf.embedPng(bytes);
+  }
+  if (mime.includes("jpeg") || mime.includes("jpg")) {
+    return pdf.embedJpg(bytes);
+  }
+  // Fallback: try PNG first, then JPEG
+  try {
+    return await pdf.embedPng(bytes);
+  } catch {
+    return await pdf.embedJpg(bytes);
+  }
+}
+
+function fitTextToWidth(text, font, fontSize, maxWidth) {
+  const str = String(text ?? "").replace(/[\r\n]+/g, " ");
+  if (!str || maxWidth <= 0) return "";
+  if (font.widthOfTextAtSize(str, fontSize) <= maxWidth) return str;
+  const ellipsis = "...";
+  let lo = 0;
+  let hi = str.length;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (font.widthOfTextAtSize(str.slice(0, mid) + ellipsis, fontSize) <= maxWidth) {
+      lo = mid;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return lo > 0 ? str.slice(0, lo) + ellipsis : "";
+}
+
 async function generatePdf(data) {
   const reference = Buffer.from(TEMPLATE_PDF_BASE64, "base64");
   if (
@@ -289,54 +349,203 @@ async function generatePdf(data) {
     return reference;
   }
 
-  let browser;
-  try {
-    browser = await launchChromiumBrowser({ logPrefix: "[membership] PDF" });
-    const page = await browser.newPage();
-    await page.setContent(renderHtml(data, true), {
-      waitUntil: "load",
-      timeout: 45000,
-    });
-    await page.evaluate(() => {
-      document.querySelectorAll(".oph-membership-signature").forEach((img) => {
-        if (!img.naturalWidth) img.remove();
-      });
-    });
-    const overlayBytes = await page.pdf({
-      preferCSSPageSize: true,
-      omitBackground: true,
-      displayHeaderFooter: false,
-      timeout: 90000,
-    });
+  const pdf = await PDFDocument.load(reference, { updateMetadata: false });
+  const targetPages = pdf.getPages();
+  if (targetPages.length !== PAGE_COUNT) {
+    throw new Error(
+      `Unexpected membership PDF page count (reference: ${targetPages.length})`,
+    );
+  }
 
-    const pdf = await PDFDocument.load(reference, { updateMetadata: false });
-    const overlays = await PDFDocument.load(overlayBytes);
-    const targetPages = pdf.getPages();
-    if (
-      targetPages.length !== PAGE_COUNT ||
-      overlays.getPageCount() !== PAGE_COUNT
-    ) {
-      throw new Error(
-        `Unexpected membership PDF page count (reference: ${targetPages.length}, overlay: ${overlays.getPageCount()})`,
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const inkColor = rgb(30 / 255, 35 / 255, 43 / 255);
+  const baseFontSize = PAGE_WIDTH * 0.0139; // ~8.28pt, matches 1.39cqw
+  const padX = PAGE_WIDTH * 0.0065; // ~3.87pt, matches .65cqw
+
+  let embeddedSignature = null;
+  if (data.signature) {
+    try {
+      embeddedSignature = await loadSignatureImage(pdf, data.signature);
+    } catch (sigErr) {
+      console.warn(
+        "[membership] Could not embed signature image in PDF:",
+        sigErr.message,
       );
     }
+  }
 
-    for (const [index, target] of targetPages.entries()) {
-      if ((index === 0 || !data.signature) && !renderFields(data, index))
+  for (const [index, target] of targetPages.entries()) {
+    const pageFields = data.fields[index] || [];
+    const hasSignature = index > 0 && embeddedSignature;
+    if (pageFields.length === 0 && !hasSignature) continue;
+
+    const { x: cropX, y: cropY, height: cropHeight } = target.getCropBox();
+
+    for (const [, value, box] of pageFields) {
+      if (value == null || value === "" || value === false) continue;
+      const [bx, by, bw, bh] = box;
+
+      if (value === true) {
+        // Draw checkmark (same geometry as SVG path "m3 8 3 3 7-7" in 16x16 viewBox, 74% size)
+        const side = Math.min(bw, bh) * 0.74;
+        const ox = cropX + bx + (bw - side) / 2;
+        const oyTop = cropY + cropHeight - (by + (bh - side) / 2);
+        const s = side / 16;
+        const p1 = { x: ox + 3 * s, y: oyTop - 8 * s };
+        const p2 = { x: ox + 6 * s, y: oyTop - 11 * s };
+        const p3 = { x: ox + 13 * s, y: oyTop - 4 * s };
+        target.drawLine({
+          start: p1,
+          end: p2,
+          thickness: Math.max(1.1, 2 * s),
+          color: inkColor,
+        });
+        target.drawLine({
+          start: p2,
+          end: p3,
+          thickness: Math.max(1.1, 2 * s),
+          color: inkColor,
+        });
         continue;
-      const overlay = await pdf.embedPage(overlays.getPage(index));
-      const { x, y, height } = target.getCropBox();
-      // Align to the top of the original crop box and keep Chromium's point scale.
-      target.drawPage(overlay, { x, y: y + height - overlay.height });
+      }
+
+      const maxTextWidth = bw - 2 * padX;
+      const fitted = fitTextToWidth(value, font, baseFontSize, maxTextWidth);
+      if (!fitted) continue;
+
+      const textX = cropX + bx + padX;
+      const textY =
+        cropY + cropHeight - (by + bh / 2) - baseFontSize * 0.35;
+      target.drawText(fitted, {
+        x: textX,
+        y: textY,
+        size: baseFontSize,
+        font,
+        color: inkColor,
+      });
     }
-    return Buffer.from(await pdf.save({ useObjectStreams: false }));
-  } finally {
-    if (browser) {
-      await browser.close().catch((error) => {
-        console.warn("[membership] Error closing browser:", error.message);
+
+    if (hasSignature) {
+      const [sx, sy, sw, sh] =
+        index === 1 ? [403.2, 403.8, 156.6, 63.6] : ARTIST_SIGNATURE;
+      const dims = embeddedSignature.scaleToFit(sw, sh);
+      const drawX = cropX + sx + (sw - dims.width) / 2;
+      const drawY = cropY + cropHeight - (sy + sh) + (sh - dims.height) / 2;
+      target.drawImage(embeddedSignature, {
+        x: drawX,
+        y: drawY,
+        width: dims.width,
+        height: dims.height,
       });
     }
   }
+
+  return Buffer.from(await pdf.save({ useObjectStreams: false }));
+}
+
+/**
+ * Load artist, professional, and documentation records and build membership PDF payload.
+ */
+async function fetchMembershipData(ophid) {
+  const [artist, artistProf, artistDoc] = await Promise.all([
+    personal_details.getFullPersonalDetails(ophid),
+    prof_details.getProfessionalByOphId(ophid),
+    docs.getDocumentationDetailsByOphId(ophid),
+  ]);
+
+  if (!artist?.length) {
+    return { errorStatus: 404, errorMessage: "Artist not found" };
+  }
+  if (!artistProf?.length) {
+    return { errorStatus: 404, errorMessage: "Professional details not found" };
+  }
+  if (!artistDoc?.length) {
+    return { errorStatus: 404, errorMessage: "Documentation details not found" };
+  }
+
+  // Handle both createdAt (old) and created_at (new) column names
+  const createdDate = artist[0]?.created_at || artist[0]?.createdAt;
+  const date = createdDate ? new Date(createdDate) : new Date();
+  const formattedDate = Number.isNaN(date.valueOf())
+    ? ""
+    : date.toISOString().slice(0, 10);
+
+  // Professional experience: DB stores years and months separately (see CreateProfile form).
+  // Legacy rows may only have total months in experience_monthly (>= 12).
+  const profRow = artistProf[0];
+  const expMoRaw = profRow?.ExperienceMonthly ?? profRow?.experience_monthly;
+  const expYrRaw = profRow?.ExperienceYearly ?? profRow?.experience_yearly;
+  let expMoNum = expMoRaw != null && expMoRaw !== "" ? Number(expMoRaw) : NaN;
+  let expYrNum = expYrRaw != null && expYrRaw !== "" ? Number(expYrRaw) : NaN;
+  if (
+    (!Number.isFinite(expYrNum) || expYrNum === 0) &&
+    Number.isFinite(expMoNum) &&
+    expMoNum >= 12
+  ) {
+    expYrNum = Math.floor(expMoNum / 12);
+    expMoNum = expMoNum % 12;
+  }
+  if (!Number.isFinite(expYrNum)) expYrNum = 0;
+  const experienceMonthlyDisplay = Number.isFinite(expMoNum)
+    ? String(Math.trunc(expMoNum))
+    : "N/A";
+  const experienceYearlyDisplay = String(Math.trunc(expYrNum));
+
+  const data = membershipFields(
+    artist[0],
+    artistProf[0],
+    artistDoc[0],
+    formattedDate,
+    {
+      monthly: experienceMonthlyDisplay,
+      yearly: experienceYearlyDisplay,
+    },
+  );
+
+  const safeName =
+    (artist[0].full_name && String(artist[0].full_name)) ||
+    ophid ||
+    "membership";
+  const fileName = `${safeName.replace(/[^\w.-]+/g, "_")}.pdf`;
+  const key = `pdfs/${fileName}`;
+
+  return { data, fileName, key };
+}
+
+/**
+ * Generate the membership PDF buffer and upload it to S3 (with retries).
+ */
+async function generateAndUploadMembershipPdf(payload) {
+  const { data, fileName, key } = payload;
+  const pdfBuffer = await generatePdf(data);
+
+  if (!process.env.S3_BUCKET) {
+    return { pdfBuffer, fileName, key, s3Url: null };
+  }
+
+  const file = {
+    originalname: fileName,
+    buffer: pdfBuffer,
+    mimetype: "application/pdf",
+  };
+
+  let lastError;
+  for (let uploadAttempt = 1; uploadAttempt <= 3; uploadAttempt++) {
+    try {
+      const s3Url = await uploadToS3Form(file, "pdfs");
+      return { pdfBuffer, fileName, key, s3Url };
+    } catch (uploadErr) {
+      lastError = uploadErr;
+      if (uploadAttempt < 3) {
+        console.warn(
+          `[membership] S3 upload attempt ${uploadAttempt} failed, retrying:`,
+          uploadErr.message,
+        );
+        await new Promise((r) => setTimeout(r, 1000 * uploadAttempt));
+      }
+    }
+  }
+  throw lastError;
 }
 
 const membershipForm = async (req, res) => {
@@ -346,63 +555,12 @@ const membershipForm = async (req, res) => {
       return res.status(400).send("Missing ophid parameter");
     }
 
-    const [artist, artistProf, artistDoc] = await Promise.all([
-      personal_details.getFullPersonalDetails(ophid),
-      prof_details.getProfessionalByOphId(ophid),
-      docs.getDocumentationDetailsByOphId(ophid),
-    ]);
-
-    if (!artist?.length) {
-      return res.status(404).send("Artist not found");
+    const payload = await fetchMembershipData(ophid);
+    if (payload.errorStatus) {
+      return res.status(payload.errorStatus).send(payload.errorMessage);
     }
 
-    if (!artistProf?.length) {
-      return res.status(404).send("Professional details not found");
-    }
-
-    if (!artistDoc?.length) {
-      return res.status(404).send("Documentation details not found");
-    }
-
-    // Handle both createdAt (old) and created_at (new) column names
-    const createdDate = artist[0]?.created_at || artist[0]?.createdAt;
-    const date = createdDate ? new Date(createdDate) : new Date();
-    const formattedDate = Number.isNaN(date.valueOf())
-      ? ""
-      : date.toISOString().slice(0, 10);
-
-    // Professional experience: DB stores years and months separately (see CreateProfile form).
-    // Legacy rows may only have total months in experience_monthly (>= 12).
-    const profRow = artistProf[0];
-    const expMoRaw = profRow?.ExperienceMonthly ?? profRow?.experience_monthly;
-    const expYrRaw = profRow?.ExperienceYearly ?? profRow?.experience_yearly;
-    let expMoNum = expMoRaw != null && expMoRaw !== "" ? Number(expMoRaw) : NaN;
-    let expYrNum = expYrRaw != null && expYrRaw !== "" ? Number(expYrRaw) : NaN;
-    if (
-      (!Number.isFinite(expYrNum) || expYrNum === 0) &&
-      Number.isFinite(expMoNum) &&
-      expMoNum >= 12
-    ) {
-      expYrNum = Math.floor(expMoNum / 12);
-      expMoNum = expMoNum % 12;
-    }
-    if (!Number.isFinite(expYrNum)) expYrNum = 0;
-    const experienceMonthlyDisplay = Number.isFinite(expMoNum)
-      ? String(Math.trunc(expMoNum))
-      : "N/A";
-    const experienceYearlyDisplay = String(Math.trunc(expYrNum));
-
-    const data = membershipFields(
-      artist[0],
-      artistProf[0],
-      artistDoc[0],
-      formattedDate,
-      {
-        monthly: experienceMonthlyDisplay,
-        yearly: experienceYearlyDisplay,
-      },
-    );
-    const html = renderHtml(data);
+    const html = renderHtml(payload.data);
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.status(200).send(html);
 
@@ -415,43 +573,9 @@ const membershipForm = async (req, res) => {
       }
 
       const MAX_RETRIES = 2;
-      const generateAndUploadPdf = async () => {
-        const pdfBuffer = await generatePdf(data);
-        const safeName =
-          (artist[0].full_name && String(artist[0].full_name)) ||
-          ophid ||
-          "membership";
-        const fileName = `${safeName.replace(/[^\w.-]+/g, "_")}.pdf`;
-
-        const file = {
-          originalname: fileName,
-          buffer: pdfBuffer,
-          mimetype: "application/pdf",
-        };
-
-        // Retry S3 upload up to 3 times (transient network/S3 errors)
-        let lastError;
-        for (let uploadAttempt = 1; uploadAttempt <= 3; uploadAttempt++) {
-          try {
-            const s3Url = await uploadToS3Form(file, "pdfs");
-            return s3Url;
-          } catch (uploadErr) {
-            lastError = uploadErr;
-            if (uploadAttempt < 3) {
-              console.warn(
-                `[membership] S3 upload attempt ${uploadAttempt} failed, retrying:`,
-                uploadErr.message,
-              );
-              await new Promise((r) => setTimeout(r, 1000 * uploadAttempt));
-            }
-          }
-        }
-        throw lastError;
-      };
-
       for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
         try {
-          const s3Url = await generateAndUploadPdf();
+          const { s3Url } = await generateAndUploadMembershipPdf(payload);
           console.log(
             `[membership] PDF uploaded successfully: ${s3Url} (ophid=${ophid})`,
           );
@@ -551,11 +675,24 @@ const getPdfDownloadUrl = async (req, res) => {
       }
     }
 
-    return res.status(404).json({
-      success: false,
-      message:
-        "Membership PDF not found in storage for this artist (tried common name variants).",
-    });
+    // Not found in S3: generate on-demand and upload to S3
+    if (!process.env.S3_BUCKET) {
+      return res.status(500).json({
+        success: false,
+        message: "S3_BUCKET is not configured to store generated PDF",
+      });
+    }
+
+    const payload = await fetchMembershipData(ophid);
+    if (payload.errorStatus) {
+      return res
+        .status(payload.errorStatus)
+        .json({ success: false, message: payload.errorMessage });
+    }
+
+    const { key } = await generateAndUploadMembershipPdf(payload);
+    const url = getPresignedDownloadUrl(key, 900);
+    return res.json({ success: true, url });
   } catch (error) {
     console.error("[membership] getPdfDownloadUrl error:", error);
     res.status(500).json({
@@ -606,11 +743,21 @@ const downloadMembershipPdf = async (req, res) => {
       }
     }
 
-    return res.status(404).json({
-      success: false,
-      message:
-        "Membership PDF not found in storage (tried full name, first name, stage name, and OPH ID filenames). Generate it via the membership form or upload to pdfs/…",
-    });
+    // Not found in S3: generate on-demand, upload to S3 if configured, and stream response
+    const payload = await fetchMembershipData(ophid);
+    if (payload.errorStatus) {
+      return res
+        .status(payload.errorStatus)
+        .json({ success: false, message: payload.errorMessage });
+    }
+
+    const { pdfBuffer, fileName } = await generateAndUploadMembershipPdf(payload);
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${fileName.replace(/"/g, "")}"`,
+    );
+    return res.send(pdfBuffer);
   } catch (error) {
     console.error("[membership] downloadMembershipPdf error:", error);
     res.status(500).json({
