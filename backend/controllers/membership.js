@@ -64,6 +64,8 @@ function safeSignature(value) {
   }
 }
 
+
+
 function membershipFields(
   artist,
   professional,
@@ -113,6 +115,12 @@ function membershipFields(
       documentation.PanFrontURL,
       [129, 216, 16.8, 16.8],
       [349.2, 216, 232.2, 16.8],
+    ],
+
+    [
+      "Accept Terms - Condition,\n:\nNOC & Agreement.",
+      documentation.AgreementAccepted,
+      [185, 426.7, 17.1, 17.1],
     ],
   ];
   const signature = safeSignature(documentation.SignatureImageURL);
@@ -177,22 +185,53 @@ function boxPosition([x, y, width, height], fixedWidth = false) {
   return `left:${(100 * x) / PAGE_WIDTH}%;top:${(100 * y) / PAGE_HEIGHT}%;width:${(100 * width) / PAGE_WIDTH}%${fixedWidth ? " !important" : ""};height:${(100 * height) / PAGE_HEIGHT}%`;
 }
 
+
 function renderFields(data, pageIndex) {
   const values = (data.fields[pageIndex] || []).map(([label, value, box]) => {
-    if (value == null || value === "" || value === false) return "";
-    if (value === true) {
-      return `<span class="oph-membership-mark" role="img" aria-label="${escapeHtml(label)}: checked" style="${boxPosition(box)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>`;
+    if (value == null || value === "" || value === false || value === 0 || value === "0") {
+      return "";
     }
-    return `<span class="oph-membership-value" aria-label="${escapeHtml(label)}" title="${escapeHtml(value)}" style="${boxPosition(box)}"><span>${escapeHtml(value)}</span></span>`;
+
+    // Handle boolean, numeric and string database values
+    const isChecked =
+      value === true ||
+      value === 1 ||
+      value === "1";
+
+    if (isChecked) {
+      return `<span class="oph-membership-mark"
+        role="img"
+        aria-label="${escapeHtml(label)}: checked"
+        style="${boxPosition(box)}">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="m3 8 3 3 7-7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"/>
+        </svg>
+      </span>`;
+    }
+
+    return `<span class="oph-membership-value"
+      aria-label="${escapeHtml(label)}"
+      title="${escapeHtml(value)}"
+      style="${boxPosition(box)}">
+      <span>${escapeHtml(value)}</span>
+    </span>`;
   });
 
   if (pageIndex > 0 && data.signature) {
     const signatureBox =
       pageIndex === 1 ? [403.2, 403.8, 156.6, 63.6] : ARTIST_SIGNATURE;
+
     values.push(
-      `<img class="oph-membership-signature" alt="Signature of Artist" style="${boxPosition(signatureBox, true)}" src="${escapeHtml(data.signature)}">`,
+      `<img class="oph-membership-signature"
+        alt="Signature of Artist"
+        style="${boxPosition(signatureBox, true)}"
+        src="${escapeHtml(data.signature)}">`
     );
   }
+
   return values.join("");
 }
 
@@ -351,6 +390,7 @@ const membershipForm = async (req, res) => {
       prof_details.getProfessionalByOphId(ophid),
       docs.getDocumentationDetailsByOphId(ophid),
     ]);
+
 
     if (!artist?.length) {
       return res.status(404).send("Artist not found");
