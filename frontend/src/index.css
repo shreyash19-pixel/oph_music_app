@@ -121,28 +121,6 @@ input[type="range"].song-progress::-webkit-slider-runnable-track {
 }
 
 
-.tooltip-label {
-  position: absolute;
-  bottom: calc(100% + 12px);
-  left: 50%;
-  transform: translateX(-50%);
-
-  background: #5dc9de;
-  color: #13161c;
-
-  padding: 6px 12px;
-  border-radius: 8px;
-
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-
-  z-index: 100;
-  pointer-events: none;
-
-  animation: tooltipFadeIn 0.2s ease-out;
-}
-
 .mobile-bottom-nav .mnav-item {
   position: relative;
   display: flex;
