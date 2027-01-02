@@ -17,7 +17,7 @@ const BookSpot = () => {
       }}
       className="relative w-full min-h-screen h-auto overflow-hidden flex items-center justify-center cursor-pointer pt-10 pb-20"
     >
-      <picture className="block w-full h-full">
+      <picture className="block w-full h-full border-2 border-[#5DC9DE]">
         <source
           media="(max-width: 767px)"
           srcSet="/assets/images/bookSpotBg-mobile.webp"
